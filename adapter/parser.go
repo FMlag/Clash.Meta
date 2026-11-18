@@ -223,6 +223,13 @@ func ParseProxy(mapping map[string]any, options ...ProxyOption) (C.Proxy, error)
 			break
 		}
 		proxy, err = outbound.NewEasyTier(*easyTierOption)
+	case "cftunnel":
+		cfTunnelOption := &outbound.CFTunnelOption{BasicOption: basicOption}
+		err = decoder.Decode(mapping, cfTunnelOption)
+		if err != nil {
+			break
+		}
+		proxy, err = outbound.NewCFTunnel(*cfTunnelOption)
 	default:
 		return nil, fmt.Errorf("unsupport proxy type: %s", proxyType)
 	}

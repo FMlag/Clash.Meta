@@ -26,6 +26,18 @@ type ProxyAdapter interface {
 	ResolveUDP(ctx context.Context, metadata *C.Metadata) error
 }
 
+type URLTester interface {
+	URLTest(ctx context.Context, url string, expectedStatus utils.IntRanges[uint16]) (uint16, error)
+}
+
+func UnwrapURLTester(adapter C.ProxyAdapter) (URLTester, bool) {
+	if wrapped, ok := adapter.(*autoCloseProxyAdapter); ok {
+		adapter = wrapped.ProxyAdapter
+	}
+	tester, ok := adapter.(URLTester)
+	return tester, ok
+}
+
 type Base struct {
 	name   string
 	addr   string

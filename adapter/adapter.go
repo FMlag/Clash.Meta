@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/metacubex/mihomo/adapter/outbound"
 	"github.com/metacubex/mihomo/common/atomic"
 	"github.com/metacubex/mihomo/common/queue"
 	"github.com/metacubex/mihomo/common/utils"
@@ -204,6 +205,12 @@ func (p *Proxy) URLTest(ctx context.Context, url string, expectedStatus utils.In
 	}()
 
 	unifiedDelay := UnifiedDelay.Load()
+
+	if tester, ok := outbound.UnwrapURLTester(p.ProxyAdapter); ok {
+		t, err = tester.URLTest(ctx, url, expectedStatus)
+		satisfied = err == nil
+		return
+	}
 
 	addr, err := urlToMetadata(url)
 	if err != nil {
